@@ -1,12 +1,12 @@
 @echo off
-title Servicio de Limpieza y Optimizacion - v2.0
+title Servicio de Limpieza y Optimizacion - v2.1
 color 0A
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
 
 :: ===================================================
 ::    AUTOR: Sergio Leonardo Marquez Mancinas
-::    VERSION: 2.0
+::    VERSION: 2.1
 ::    DESCRIPCION: Servicio de limpieza y optimizacion
 ::                 para Windows 10/11 con transparencia
 ::                 y conteo por bloque.
@@ -19,6 +19,9 @@ setlocal EnableDelayedExpansion
 :: Variables generales
 set "LIBRE_INICIAL=0"
 set "DIFERENCIA=0"
+
+:: Variable auxiliar para paginacion
+set "contador=0"
 
 :: Bloque 1: Temporales del usuario
 set "B1_ARCH_ANTES=0"
@@ -74,7 +77,7 @@ set "TOTAL_ARCH_ELIM=0"
 set "TOTAL_CARP_ELIM=0"
 
 echo ===================================================
-echo    SERVICIO DE LIMPIEZA DEL SISTEMA - v2.0
+echo    SERVICIO DE LIMPIEZA DEL SISTEMA - v2.1
 echo    Autor: Sergio Leonardo Marquez Mancinas
 echo ===================================================
 echo.
@@ -125,16 +128,37 @@ echo Esto puede tardar unos segundos...
 echo ---------------------------------------------------
 echo.
 
+:: Conteo previo
 for /f %%c in ('dir /b /s /a-d "%temp%" 2^>nul ^| find /c /v ""') do set "B1_ARCH_ANTES=%%c"
 for /f %%c in ('dir /b /s /ad "%temp%" 2^>nul ^| find /c /v ""') do set "B1_CARP_ANTES=%%c"
 
 echo Archivos encontrados: !B1_ARCH_ANTES!
 echo Subcarpetas encontradas: !B1_CARP_ANTES!
 echo.
+
+:: Listado completo paginado (pausa cada 25 archivos)
+echo ---------------------------------------------------
+echo Listado de archivos temporales:
+echo ---------------------------------------------------
+set "contador=0"
+
+for /r "%temp%" %%f in (*.*) do (
+    echo   %%~nxf
+    set /a contador+=1
+    if !contador! EQU 25 (
+        echo   --- pausa breve ---
+        ping -n 2 127.0.0.1 >nul
+        set "contador=0"
+    )
+)
+echo ---------------------------------------------------
+echo.
+
 echo Eliminando archivos temporales...
 del /f /s /q "%temp%\*.*" >nul 2>&1
 for /d %%i in ("%temp%\*") do rd /s /q "%%i" >nul 2>&1
 
+:: Conteo posterior
 for /f %%c in ('dir /b /s /a-d "%temp%" 2^>nul ^| find /c /v ""') do set "B1_ARCH_DESPUES=%%c"
 for /f %%c in ('dir /b /s /ad "%temp%" 2^>nul ^| find /c /v ""') do set "B1_CARP_DESPUES=%%c"
 
@@ -178,16 +202,37 @@ echo Esto puede tardar unos segundos...
 echo ---------------------------------------------------
 echo.
 
+:: Conteo previo
 for /f %%c in ('dir /b /s /a-d "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_ARCH_ANTES=%%c"
 for /f %%c in ('dir /b /s /ad "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_CARP_ANTES=%%c"
 
 echo Archivos encontrados: !B2_ARCH_ANTES!
 echo Subcarpetas encontradas: !B2_CARP_ANTES!
 echo.
+
+:: Listado completo paginado (pausa cada 25 archivos)
+echo ---------------------------------------------------
+echo Listado de archivos temporales del sistema:
+echo ---------------------------------------------------
+set "contador=0"
+
+for /r "%windir%\Temp" %%f in (*.*) do (
+    echo   %%~nxf
+    set /a contador+=1
+    if !contador! EQU 25 (
+        echo   --- pausa breve ---
+        ping -n 2 127.0.0.1 >nul
+        set "contador=0"
+    )
+)
+echo ---------------------------------------------------
+echo.
+
 echo Eliminando archivos temporales del sistema...
 del /f /s /q "%windir%\Temp\*.*" >nul 2>&1
 for /d %%i in ("%windir%\Temp\*") do rd /s /q "%%i" >nul 2>&1
 
+:: Conteo posterior
 for /f %%c in ('dir /b /s /a-d "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_ARCH_DESPUES=%%c"
 for /f %%c in ('dir /b /s /ad "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_CARP_DESPUES=%%c"
 
@@ -231,10 +276,30 @@ echo Esto puede tardar unos segundos...
 echo ---------------------------------------------------
 echo.
 
+:: Conteo previo
 for /f %%c in ('dir /b /s /a-d "C:\$Recycle.Bin" 2^>nul ^| find /c /v ""') do set "B3_ARCH_ANTES=%%c"
 
 echo Archivos encontrados en papelera: !B3_ARCH_ANTES!
 echo.
+
+:: Listado paginado usando dir /b /s /a-d
+echo ---------------------------------------------------
+echo Listado de archivos en la papelera (paginado):
+echo ---------------------------------------------------
+set "contador=0"
+
+for /f "delims=" %%f in ('dir /b /s /a-d "C:\$Recycle.Bin" 2^>nul') do (
+    echo   %%~nxf
+    set /a contador+=1
+    if !contador! EQU 25 (
+        echo   --- pausa breve ---
+        ping -n 2 127.0.0.1 >nul
+        set "contador=0"
+    )
+)
+echo ---------------------------------------------------
+echo.
+
 echo Vaciando papelera...
 powershell -NoProfile -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue" >nul 2>&1
 
@@ -247,6 +312,7 @@ if errorlevel 1 (
     echo [OK] Papelera de reciclaje vaciada.
 )
 
+:: Conteo posterior
 for /f %%c in ('dir /b /s /a-d "C:\$Recycle.Bin" 2^>nul ^| find /c /v ""') do set "B3_ARCH_DESPUES=%%c"
 
 set /a "B3_ARCH_ELIM=!B3_ARCH_ANTES! - !B3_ARCH_DESPUES!"
@@ -289,16 +355,37 @@ echo Esto puede tardar unos segundos...
 echo ---------------------------------------------------
 echo.
 
+:: Conteo previo
 for /f %%c in ('dir /b /s /a-d "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_ARCH_ANTES=%%c"
 for /f %%c in ('dir /b /s /ad "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_CARP_ANTES=%%c"
 
 echo Archivos encontrados: !B4_ARCH_ANTES!
 echo Subcarpetas encontradas: !B4_CARP_ANTES!
 echo.
+
+:: Listado completo paginado (pausa cada 25 archivos)
+echo ---------------------------------------------------
+echo Listado de archivos en Descargas:
+echo ---------------------------------------------------
+set "contador=0"
+
+for /r "%userprofile%\Downloads" %%f in (*.*) do (
+    echo   %%~nxf
+    set /a contador+=1
+    if !contador! EQU 25 (
+        echo   --- pausa breve ---
+        ping -n 2 127.0.0.1 >nul
+        set "contador=0"
+    )
+)
+echo ---------------------------------------------------
+echo.
+
 echo Eliminando archivos de Descargas...
 del /f /s /q "%userprofile%\Downloads\*.*" >nul 2>&1
 for /d %%i in ("%userprofile%\Downloads\*") do rd /s /q "%%i" >nul 2>&1
 
+:: Conteo posterior
 for /f %%c in ('dir /b /s /a-d "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_ARCH_DESPUES=%%c"
 for /f %%c in ('dir /b /s /ad "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_CARP_DESPUES=%%c"
 
@@ -363,6 +450,9 @@ echo RIESGO: Bajo. Algunas paginas cargaran un poco mas lento
 echo         la primera vez que las visites.
 echo.
 
+:: ===================================================
+:: --- GOOGLE CHROME ---
+:: ===================================================
 if exist "%localappdata%\Google\Chrome\User Data\Default\Cache" (
     echo ---------------------------------------------------
     echo [NAVEGADOR] Google Chrome detectado.
@@ -373,6 +463,22 @@ if exist "%localappdata%\Google\Chrome\User Data\Default\Cache" (
         echo Escaneando cache de Chrome...
         for /f %%c in ('dir /b /s /a-d "%localappdata%\Google\Chrome\User Data\Default\Cache" 2^>nul ^| find /c /v ""') do set "B6_CHROME_ANTES=%%c"
         echo Archivos en cache encontrados: !B6_CHROME_ANTES!
+        echo.
+        echo ---------------------------------------------------
+        echo Listado de cache de Chrome:
+        echo ---------------------------------------------------
+        set "contador=0"
+        for /r "%localappdata%\Google\Chrome\User Data\Default\Cache" %%f in (*.*) do (
+            echo   %%~nxf
+            set /a contador+=1
+            if !contador! EQU 25 (
+                echo   --- pausa breve ---
+                ping -n 2 127.0.0.1 >nul
+                set "contador=0"
+            )
+        )
+        echo ---------------------------------------------------
+        echo.
         echo Eliminando cache de Chrome...
         del /f /s /q "%localappdata%\Google\Chrome\User Data\Default\Cache\*.*" >nul 2>&1
         for /d %%i in ("%localappdata%\Google\Chrome\User Data\Default\Cache\*") do rd /s /q "%%i" >nul 2>&1
@@ -390,6 +496,9 @@ if exist "%localappdata%\Google\Chrome\User Data\Default\Cache" (
     set "B6_CHROME_ELIM=0"
 )
 
+:: ===================================================
+:: --- MICROSOFT EDGE ---
+:: ===================================================
 if exist "%localappdata%\Microsoft\Edge\User Data\Default\Cache" (
     echo ---------------------------------------------------
     echo [NAVEGADOR] Microsoft Edge detectado.
@@ -400,6 +509,22 @@ if exist "%localappdata%\Microsoft\Edge\User Data\Default\Cache" (
         echo Escaneando cache de Edge...
         for /f %%c in ('dir /b /s /a-d "%localappdata%\Microsoft\Edge\User Data\Default\Cache" 2^>nul ^| find /c /v ""') do set "B6_EDGE_ANTES=%%c"
         echo Archivos en cache encontrados: !B6_EDGE_ANTES!
+        echo.
+        echo ---------------------------------------------------
+        echo Listado de cache de Edge:
+        echo ---------------------------------------------------
+        set "contador=0"
+        for /r "%localappdata%\Microsoft\Edge\User Data\Default\Cache" %%f in (*.*) do (
+            echo   %%~nxf
+            set /a contador+=1
+            if !contador! EQU 25 (
+                echo   --- pausa breve ---
+                ping -n 2 127.0.0.1 >nul
+                set "contador=0"
+            )
+        )
+        echo ---------------------------------------------------
+        echo.
         echo Eliminando cache de Edge...
         del /f /s /q "%localappdata%\Microsoft\Edge\User Data\Default\Cache\*.*" >nul 2>&1
         for /d %%i in ("%localappdata%\Microsoft\Edge\User Data\Default\Cache\*") do rd /s /q "%%i" >nul 2>&1
@@ -417,6 +542,9 @@ if exist "%localappdata%\Microsoft\Edge\User Data\Default\Cache" (
     set "B6_EDGE_ELIM=0"
 )
 
+:: ===================================================
+:: --- MOZILLA FIREFOX ---
+:: ===================================================
 if exist "%localappdata%\Mozilla\Firefox\Profiles" (
     echo ---------------------------------------------------
     echo [NAVEGADOR] Mozilla Firefox detectado.
@@ -427,6 +555,22 @@ if exist "%localappdata%\Mozilla\Firefox\Profiles" (
         echo Escaneando cache de Firefox...
         for /f %%c in ('dir /b /s /a-d "%localappdata%\Mozilla\Firefox\Profiles\*\cache2" 2^>nul ^| find /c /v ""') do set "B6_FIREFOX_ANTES=%%c"
         echo Archivos en cache encontrados: !B6_FIREFOX_ANTES!
+        echo.
+        echo ---------------------------------------------------
+        echo Listado de cache de Firefox:
+        echo ---------------------------------------------------
+        set "contador=0"
+        for /f "delims=" %%f in ('dir /b /s /a-d "%localappdata%\Mozilla\Firefox\Profiles\*\cache2" 2^>nul') do (
+            echo   %%~nxf
+            set /a contador+=1
+            if !contador! EQU 25 (
+                echo   --- pausa breve ---
+                ping -n 2 127.0.0.1 >nul
+                set "contador=0"
+            )
+        )
+        echo ---------------------------------------------------
+        echo.
         echo Eliminando cache de Firefox...
         for /d %%p in ("%localappdata%\Mozilla\Firefox\Profiles\*") do (
             if exist "%%p\cache2" (
@@ -486,16 +630,37 @@ echo Esto puede tardar unos segundos...
 echo ---------------------------------------------------
 echo.
 
+:: Conteo previo
 for /f %%c in ('dir /b /s /a-d "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_ARCH_ANTES=%%c"
 for /f %%c in ('dir /b /s /ad "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_CARP_ANTES=%%c"
 
 echo Archivos encontrados: !B7_ARCH_ANTES!
 echo Subcarpetas encontradas: !B7_CARP_ANTES!
 echo.
+
+:: Listado completo paginado (pausa cada 25 archivos)
+echo ---------------------------------------------------
+echo Listado de archivos en Windows Update:
+echo ---------------------------------------------------
+set "contador=0"
+
+for /r "%windir%\SoftwareDistribution\Download" %%f in (*.*) do (
+    echo   %%~nxf
+    set /a contador+=1
+    if !contador! EQU 25 (
+        echo   --- pausa breve ---
+        ping -n 2 127.0.0.1 >nul
+        set "contador=0"
+    )
+)
+echo ---------------------------------------------------
+echo.
+
 echo Eliminando descargas de Windows Update...
 del /f /s /q "%windir%\SoftwareDistribution\Download\*.*" >nul 2>&1
 for /d %%i in ("%windir%\SoftwareDistribution\Download\*") do rd /s /q "%%i" >nul 2>&1
 
+:: Conteo posterior
 for /f %%c in ('dir /b /s /a-d "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_ARCH_DESPUES=%%c"
 for /f %%c in ('dir /b /s /ad "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_CARP_DESPUES=%%c"
 
