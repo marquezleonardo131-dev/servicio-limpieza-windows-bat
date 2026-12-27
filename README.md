@@ -1,7 +1,7 @@
 #  Servicio de Limpieza y Optimización para Windows
 
 **Autor:** Sergio Leonardo Marquez Mancinas  
-**Versión:** 1.1  
+**Versión:** 2.0 (rama `develop`)  
 **Compatibilidad:** Windows 10 / Windows 11  
 **Lenguaje:** Batch (.bat)
 
@@ -11,7 +11,12 @@
 
 Script de limpieza automatizada para Windows que permite liberar espacio en disco y mantener el sistema optimizado. A diferencia de otras herramientas, **cada paso pide confirmación al usuario** antes de ejecutarse, mostrando información clara sobre qué se va a borrar, dónde está ubicado y el nivel de riesgo.
 
-Ideal para usuarios que quieren limpiar su PC sin instalar aplicaciones de terceros y con control total sobre lo que se elimina.
+**Novedades en la v2.0:**
+- **Transparencia total:** El script muestra el progreso en tiempo real (escaneo previo, eliminación y escaneo posterior).
+- **Conteo por bloque:** Informa cuántos archivos y carpetas se encontraron y cuántos se eliminaron en cada sección.
+- **Resumen final detallado:** Incluye un desglose por bloque y un gran total acumulado.
+- **Banner ASCII:** Un detalle visual que le da identidad al asistente de limpieza.
+- **Cierre controlado:** Pausa visible al final para que el usuario pueda leer el resumen con tranquilidad.
 
 ---
 
@@ -39,11 +44,12 @@ Ideal para usuarios que quieren limpiar su PC sin instalar aplicaciones de terce
 
 ##  Cómo usar
 
-1. Descarga el archivo `Limpieza_Windows_v1.1.bat`.
+1. Descarga el archivo `Servicio_limpieza.bat`.
 2. Haz clic derecho sobre él y selecciona **"Ejecutar como administrador"**.
 3. El asistente te mostrará cada bloque con su descripción.
 4. Escribe `S` para ejecutar el bloque o `N` para omitirlo.
-5. Al final verás un resumen con el espacio liberado.
+5. Observa cómo el script escanea, elimina y te muestra el conteo en cada sección.
+6. Al final verás un resumen con el espacio liberado, el desglose por bloque y el gran total.
 
 ---
 
@@ -52,23 +58,27 @@ Ideal para usuarios que quieren limpiar su PC sin instalar aplicaciones de terce
 - **Bloque 3 (Papelera):** Los archivos eliminados no se pueden recuperar.
 - **Bloque 4 (Descargas):** Borra TODO el contenido de la carpeta de Descargas. Asegúrate de mover archivos importantes antes de ejecutarlo.
 - **Bloque 7 (Windows Update):** No lo ejecutes si Windows está descargando o instalando una actualización en ese momento.
+- **Archivos en uso:** Es normal que algunos archivos no se puedan borrar (porque están siendo usados por el sistema o por programas abiertos). El script lo refleja en el conteo final.
 
 ---
 
-##  Roadmap
+## Roadmap
 
-### Versión 1.1 (actual)
-- 7 bloques de limpieza con confirmación individual
-- Cálculo de espacio liberado
-- Compatibilidad con Windows 10 y 11
-- Plan B para papelera si PowerShell no está disponible
+### Versión 2.0 (actual - rama `develop`)
+- Transparencia en tiempo real (escaneo, eliminación y conteo)
+- Conteo de archivos y carpetas por bloque
+- Desglose y gran total en el resumen final
+- Banner ASCII
+- Cierre visible con pausa antes de salir
 
-### Versión 2.0 (futura)
-- Filtro de antigüedad para Descargas (ej. borrar solo archivos +30 días)
+### Versión 2.1 (futura)
+- Refactorización con subrutinas (`call :funcion`) para reducir el tamaño del código
+- Filtro de antigüedad para Descargas (borrar solo archivos +30 días)
 - Limpieza de perfiles múltiples de Chrome/Edge
 - Modo silencioso (sin confirmaciones) para automatización
 - Limpieza de caché de Microsoft Store
 - Registro de log de limpieza
+- Conteo de archivos no eliminados (en uso) por bloque
 
 ---
 

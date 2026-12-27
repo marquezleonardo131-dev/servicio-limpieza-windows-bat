@@ -1,20 +1,92 @@
 @echo off
-title Servicio de Limpieza y Optimizacion - v1.1
+title Servicio de Limpieza y Optimizacion - v2.0
 color 0A
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
 
 :: ===================================================
 ::    AUTOR: Sergio Leonardo Marquez Mancinas
-::    VERSION: 1.1
+::    VERSION: 2.0
 ::    DESCRIPCION: Servicio de limpieza y optimizacion
-::                 para Windows 10/11
+::                 para Windows 10/11 con transparencia
+::                 y conteo por bloque.
 :: ===================================================
 
+:: ===================================================
+::    DECLARACION DE VARIABLES (BLOQUE 0 - INTERNO)
+:: ===================================================
+
+:: Variables generales
+set "LIBRE_INICIAL=0"
+set "DIFERENCIA=0"
+
+:: Bloque 1: Temporales del usuario
+set "B1_ARCH_ANTES=0"
+set "B1_ARCH_DESPUES=0"
+set "B1_ARCH_ELIM=0"
+set "B1_CARP_ANTES=0"
+set "B1_CARP_DESPUES=0"
+set "B1_CARP_ELIM=0"
+
+:: Bloque 2: Temporales del sistema
+set "B2_ARCH_ANTES=0"
+set "B2_ARCH_DESPUES=0"
+set "B2_ARCH_ELIM=0"
+set "B2_CARP_ANTES=0"
+set "B2_CARP_DESPUES=0"
+set "B2_CARP_ELIM=0"
+
+:: Bloque 3: Papelera de reciclaje
+set "B3_ARCH_ANTES=0"
+set "B3_ARCH_DESPUES=0"
+set "B3_ARCH_ELIM=0"
+
+:: Bloque 4: Descargas
+set "B4_ARCH_ANTES=0"
+set "B4_ARCH_DESPUES=0"
+set "B4_ARCH_ELIM=0"
+set "B4_CARP_ANTES=0"
+set "B4_CARP_DESPUES=0"
+set "B4_CARP_ELIM=0"
+
+:: Bloque 6: Cache de navegadores
+set "B6_CHROME_ANTES=0"
+set "B6_CHROME_DESPUES=0"
+set "B6_CHROME_ELIM=0"
+set "B6_EDGE_ANTES=0"
+set "B6_EDGE_DESPUES=0"
+set "B6_EDGE_ELIM=0"
+set "B6_FIREFOX_ANTES=0"
+set "B6_FIREFOX_DESPUES=0"
+set "B6_FIREFOX_ELIM=0"
+set "B6_TOTAL_ELIM=0"
+
+:: Bloque 7: Windows Update
+set "B7_ARCH_ANTES=0"
+set "B7_ARCH_DESPUES=0"
+set "B7_ARCH_ELIM=0"
+set "B7_CARP_ANTES=0"
+set "B7_CARP_DESPUES=0"
+set "B7_CARP_ELIM=0"
+
+:: Totales para el resumen final
+set "TOTAL_ARCH_ELIM=0"
+set "TOTAL_CARP_ELIM=0"
+
 echo ===================================================
-echo    SERVICIO DE LIMPIEZA DEL SISTEMA - v1.1
+echo    SERVICIO DE LIMPIEZA DEL SISTEMA - v2.0
 echo    Autor: Sergio Leonardo Marquez Mancinas
 echo ===================================================
+echo.
+echo          .--'  .-------.  '--
+echo         /     /  .---.  \     \
+echo        ^|     ^|  /     \  ^|     ^|
+echo         \    ^|  ^|     ^|  ^|    /
+echo          '--/   ^|     ^|   \--'
+echo            /  .-'-----'-.  \
+echo           /  /  .-----.  \  \
+echo          /  /  /       \  \  \
+echo         '--'  /         \  '--'
 echo.
 echo Este asistente te mostrara que hara antes de borrar.
 echo Tu decides si ejecutarlo o saltarlo escribiendo S o N.
@@ -22,9 +94,6 @@ echo.
 
 :: Guardar espacio libre inicial del disco C: (en GB)
 for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "[math]::Round((Get-PSDrive C).Free/1GB,2)" 2^>nul`) do set "LIBRE_INICIAL=%%a"
-
-:: Variable general para el resumen
-set "ESPACIO_TOTAL_LIBERADO=0"
 
 echo ===================================================
 echo    INICIANDO ASISTENTE DE LIMPIEZA
@@ -35,7 +104,7 @@ echo.
 echo [BLOQUE 1] ARCHIVOS TEMPORALES DEL USUARIO
 echo ---------------------------------------------------
 echo QUE HACE: Borra los archivos temporales de tu cuenta.
-echo UBICACION: C:\Users\%username%\AppData\Local\Temp
+echo UBICACION: %temp%
 echo QUE BORRA: Archivos .tmp, logs, instaladores viejos.
 echo RIESGO: Ninguno. Windows los vuelve a crear.
 echo.
@@ -44,20 +113,50 @@ if /i not "!resp!"=="S" (
     echo.
     echo [OMITIDO] El usuario decidio no limpiar los temporales.
     echo.
+    set "B1_ARCH_ELIM=0"
+    set "B1_CARP_ELIM=0"
     goto :BLOQUE2
 )
 
-echo Ejecutando limpieza...
+echo.
+echo ---------------------------------------------------
+echo Iniciando escaneo en: %temp%
+echo Esto puede tardar unos segundos...
+echo ---------------------------------------------------
+echo.
+
+for /f %%c in ('dir /b /s /a-d "%temp%" 2^>nul ^| find /c /v ""') do set "B1_ARCH_ANTES=%%c"
+for /f %%c in ('dir /b /s /ad "%temp%" 2^>nul ^| find /c /v ""') do set "B1_CARP_ANTES=%%c"
+
+echo Archivos encontrados: !B1_ARCH_ANTES!
+echo Subcarpetas encontradas: !B1_CARP_ANTES!
+echo.
+echo Eliminando archivos temporales...
 del /f /s /q "%temp%\*.*" >nul 2>&1
 for /d %%i in ("%temp%\*") do rd /s /q "%%i" >nul 2>&1
-echo [OK] Temporales del usuario limpiados.
+
+for /f %%c in ('dir /b /s /a-d "%temp%" 2^>nul ^| find /c /v ""') do set "B1_ARCH_DESPUES=%%c"
+for /f %%c in ('dir /b /s /ad "%temp%" 2^>nul ^| find /c /v ""') do set "B1_CARP_DESPUES=%%c"
+
+set /a "B1_ARCH_ELIM=!B1_ARCH_ANTES! - !B1_ARCH_DESPUES!"
+set /a "B1_CARP_ELIM=!B1_CARP_ANTES! - !B1_CARP_DESPUES!"
+if !B1_ARCH_ELIM! LSS 0 set "B1_ARCH_ELIM=0"
+if !B1_CARP_ELIM! LSS 0 set "B1_CARP_ELIM=0"
+
+echo.
+echo ===================================================
+echo [OK] SECCION 1 COMPLETADA
+echo ===================================================
+echo Archivos eliminados: !B1_ARCH_ELIM! de !B1_ARCH_ANTES! encontrados
+echo Carpetas eliminadas: !B1_CARP_ELIM! de !B1_CARP_ANTES! encontradas
+echo ===================================================
 echo.
 
 :BLOQUE2
 echo [BLOQUE 2] ARCHIVOS TEMPORALES DEL SISTEMA
 echo ---------------------------------------------------
 echo QUE HACE: Borra temporales de Windows y servicios.
-echo UBICACION: C:\Windows\Temp
+echo UBICACION: %windir%\Temp
 echo QUE BORRA: Logs de instaladores, temporales de actualizaciones,
 echo            archivos de desinstalacion viejos.
 echo RIESGO: Ninguno. Requiere permisos de Administrador.
@@ -67,13 +166,43 @@ if /i not "!resp!"=="S" (
     echo.
     echo [OMITIDO] El usuario decidio no limpiar los temporales del sistema.
     echo.
+    set "B2_ARCH_ELIM=0"
+    set "B2_CARP_ELIM=0"
     goto :BLOQUE3
 )
 
-echo Ejecutando limpieza...
+echo.
+echo ---------------------------------------------------
+echo Iniciando escaneo en: %windir%\Temp
+echo Esto puede tardar unos segundos...
+echo ---------------------------------------------------
+echo.
+
+for /f %%c in ('dir /b /s /a-d "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_ARCH_ANTES=%%c"
+for /f %%c in ('dir /b /s /ad "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_CARP_ANTES=%%c"
+
+echo Archivos encontrados: !B2_ARCH_ANTES!
+echo Subcarpetas encontradas: !B2_CARP_ANTES!
+echo.
+echo Eliminando archivos temporales del sistema...
 del /f /s /q "%windir%\Temp\*.*" >nul 2>&1
 for /d %%i in ("%windir%\Temp\*") do rd /s /q "%%i" >nul 2>&1
-echo [OK] Temporales del sistema limpiados.
+
+for /f %%c in ('dir /b /s /a-d "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_ARCH_DESPUES=%%c"
+for /f %%c in ('dir /b /s /ad "%windir%\Temp" 2^>nul ^| find /c /v ""') do set "B2_CARP_DESPUES=%%c"
+
+set /a "B2_ARCH_ELIM=!B2_ARCH_ANTES! - !B2_ARCH_DESPUES!"
+set /a "B2_CARP_ELIM=!B2_CARP_ANTES! - !B2_CARP_DESPUES!"
+if !B2_ARCH_ELIM! LSS 0 set "B2_ARCH_ELIM=0"
+if !B2_CARP_ELIM! LSS 0 set "B2_CARP_ELIM=0"
+
+echo.
+echo ===================================================
+echo [OK] SECCION 2 COMPLETADA
+echo ===================================================
+echo Archivos eliminados: !B2_ARCH_ELIM! de !B2_ARCH_ANTES! encontrados
+echo Carpetas eliminadas: !B2_CARP_ELIM! de !B2_CARP_ANTES! encontradas
+echo ===================================================
 echo.
 
 :BLOQUE3
@@ -91,9 +220,21 @@ if /i not "!resp!"=="S" (
     echo.
     echo [OMITIDO] El usuario decidio conservar la papelera.
     echo.
+    set "B3_ARCH_ELIM=0"
     goto :BLOQUE4
 )
 
+echo.
+echo ---------------------------------------------------
+echo Iniciando escaneo en la Papelera de Reciclaje...
+echo Esto puede tardar unos segundos...
+echo ---------------------------------------------------
+echo.
+
+for /f %%c in ('dir /b /s /a-d "C:\$Recycle.Bin" 2^>nul ^| find /c /v ""') do set "B3_ARCH_ANTES=%%c"
+
+echo Archivos encontrados en papelera: !B3_ARCH_ANTES!
+echo.
 echo Vaciando papelera...
 powershell -NoProfile -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue" >nul 2>&1
 
@@ -105,6 +246,18 @@ if errorlevel 1 (
 ) else (
     echo [OK] Papelera de reciclaje vaciada.
 )
+
+for /f %%c in ('dir /b /s /a-d "C:\$Recycle.Bin" 2^>nul ^| find /c /v ""') do set "B3_ARCH_DESPUES=%%c"
+
+set /a "B3_ARCH_ELIM=!B3_ARCH_ANTES! - !B3_ARCH_DESPUES!"
+if !B3_ARCH_ELIM! LSS 0 set "B3_ARCH_ELIM=0"
+
+echo.
+echo ===================================================
+echo [OK] SECCION 3 COMPLETADA
+echo ===================================================
+echo Archivos eliminados: !B3_ARCH_ELIM! de !B3_ARCH_ANTES! encontrados
+echo ===================================================
 echo.
 
 :BLOQUE4
@@ -124,13 +277,43 @@ if /i not "!resp!"=="S" (
     echo.
     echo [OMITIDO] El usuario decidio conservar sus Descargas.
     echo.
+    set "B4_ARCH_ELIM=0"
+    set "B4_CARP_ELIM=0"
     goto :BLOQUE5
 )
 
-echo Borrando archivos de Descargas...
+echo.
+echo ---------------------------------------------------
+echo Iniciando escaneo en: %userprofile%\Downloads
+echo Esto puede tardar unos segundos...
+echo ---------------------------------------------------
+echo.
+
+for /f %%c in ('dir /b /s /a-d "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_ARCH_ANTES=%%c"
+for /f %%c in ('dir /b /s /ad "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_CARP_ANTES=%%c"
+
+echo Archivos encontrados: !B4_ARCH_ANTES!
+echo Subcarpetas encontradas: !B4_CARP_ANTES!
+echo.
+echo Eliminando archivos de Descargas...
 del /f /s /q "%userprofile%\Downloads\*.*" >nul 2>&1
 for /d %%i in ("%userprofile%\Downloads\*") do rd /s /q "%%i" >nul 2>&1
-echo [OK] Carpeta de Descargas limpiada.
+
+for /f %%c in ('dir /b /s /a-d "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_ARCH_DESPUES=%%c"
+for /f %%c in ('dir /b /s /ad "%userprofile%\Downloads" 2^>nul ^| find /c /v ""') do set "B4_CARP_DESPUES=%%c"
+
+set /a "B4_ARCH_ELIM=!B4_ARCH_ANTES! - !B4_ARCH_DESPUES!"
+set /a "B4_CARP_ELIM=!B4_CARP_ANTES! - !B4_CARP_DESPUES!"
+if !B4_ARCH_ELIM! LSS 0 set "B4_ARCH_ELIM=0"
+if !B4_CARP_ELIM! LSS 0 set "B4_CARP_ELIM=0"
+
+echo.
+echo ===================================================
+echo [OK] SECCION 4 COMPLETADA
+echo ===================================================
+echo Archivos eliminados: !B4_ARCH_ELIM! de !B4_ARCH_ANTES! encontrados
+echo Carpetas eliminadas: !B4_CARP_ELIM! de !B4_CARP_ANTES! encontradas
+echo ===================================================
 echo.
 
 :BLOQUE5
@@ -153,9 +336,20 @@ if /i not "!resp!"=="S" (
     goto :BLOQUE6
 )
 
-echo Limpiando cache de DNS...
+echo.
+echo ---------------------------------------------------
+echo Ejecutando: ipconfig /flushdns
+echo Limpiando registros de DNS en memoria...
+echo ---------------------------------------------------
 ipconfig /flushdns >nul 2>&1
-echo [OK] Cache de DNS limpiada.
+
+echo.
+echo ===================================================
+echo [OK] SECCION 5 COMPLETADA
+echo ===================================================
+echo Proceso: Cache de DNS vaciada correctamente.
+echo Nota: Este proceso es en memoria, no libera espacio en disco.
+echo ===================================================
 echo.
 
 :BLOQUE6
@@ -169,58 +363,105 @@ echo RIESGO: Bajo. Algunas paginas cargaran un poco mas lento
 echo         la primera vez que las visites.
 echo.
 
-:: --- Google Chrome ---
 if exist "%localappdata%\Google\Chrome\User Data\Default\Cache" (
+    echo ---------------------------------------------------
+    echo [NAVEGADOR] Google Chrome detectado.
+    echo UBICACION: %localappdata%\Google\Chrome\User Data\Default\Cache
+    echo.
     set /p "resp=¿Limpiar cache de Google Chrome? (S/N): "
     if /i "!resp!"=="S" (
+        echo Escaneando cache de Chrome...
+        for /f %%c in ('dir /b /s /a-d "%localappdata%\Google\Chrome\User Data\Default\Cache" 2^>nul ^| find /c /v ""') do set "B6_CHROME_ANTES=%%c"
+        echo Archivos en cache encontrados: !B6_CHROME_ANTES!
+        echo Eliminando cache de Chrome...
         del /f /s /q "%localappdata%\Google\Chrome\User Data\Default\Cache\*.*" >nul 2>&1
         for /d %%i in ("%localappdata%\Google\Chrome\User Data\Default\Cache\*") do rd /s /q "%%i" >nul 2>&1
-        echo [OK] Cache de Chrome limpiada.
+        for /f %%c in ('dir /b /s /a-d "%localappdata%\Google\Chrome\User Data\Default\Cache" 2^>nul ^| find /c /v ""') do set "B6_CHROME_DESPUES=%%c"
+        set /a "B6_CHROME_ELIM=!B6_CHROME_ANTES! - !B6_CHROME_DESPUES!"
+        if !B6_CHROME_ELIM! LSS 0 set "B6_CHROME_ELIM=0"
+        echo.
+        echo [OK] Chrome: !B6_CHROME_ELIM! archivos eliminados de !B6_CHROME_ANTES! encontrados.
     ) else (
         echo [OMITIDO] Cache de Chrome conservada.
+        set "B6_CHROME_ELIM=0"
     )
 ) else (
     echo [INFO] Google Chrome no detectado o sin cache.
+    set "B6_CHROME_ELIM=0"
 )
 
-:: --- Microsoft Edge ---
 if exist "%localappdata%\Microsoft\Edge\User Data\Default\Cache" (
+    echo ---------------------------------------------------
+    echo [NAVEGADOR] Microsoft Edge detectado.
+    echo UBICACION: %localappdata%\Microsoft\Edge\User Data\Default\Cache
+    echo.
     set /p "resp=¿Limpiar cache de Microsoft Edge? (S/N): "
     if /i "!resp!"=="S" (
+        echo Escaneando cache de Edge...
+        for /f %%c in ('dir /b /s /a-d "%localappdata%\Microsoft\Edge\User Data\Default\Cache" 2^>nul ^| find /c /v ""') do set "B6_EDGE_ANTES=%%c"
+        echo Archivos en cache encontrados: !B6_EDGE_ANTES!
+        echo Eliminando cache de Edge...
         del /f /s /q "%localappdata%\Microsoft\Edge\User Data\Default\Cache\*.*" >nul 2>&1
         for /d %%i in ("%localappdata%\Microsoft\Edge\User Data\Default\Cache\*") do rd /s /q "%%i" >nul 2>&1
-        echo [OK] Cache de Edge limpiada.
+        for /f %%c in ('dir /b /s /a-d "%localappdata%\Microsoft\Edge\User Data\Default\Cache" 2^>nul ^| find /c /v ""') do set "B6_EDGE_DESPUES=%%c"
+        set /a "B6_EDGE_ELIM=!B6_EDGE_ANTES! - !B6_EDGE_DESPUES!"
+        if !B6_EDGE_ELIM! LSS 0 set "B6_EDGE_ELIM=0"
+        echo.
+        echo [OK] Edge: !B6_EDGE_ELIM! archivos eliminados de !B6_EDGE_ANTES! encontrados.
     ) else (
         echo [OMITIDO] Cache de Edge conservada.
+        set "B6_EDGE_ELIM=0"
     )
 ) else (
     echo [INFO] Microsoft Edge no detectado o sin cache.
+    set "B6_EDGE_ELIM=0"
 )
 
-:: --- Mozilla Firefox ---
 if exist "%localappdata%\Mozilla\Firefox\Profiles" (
+    echo ---------------------------------------------------
+    echo [NAVEGADOR] Mozilla Firefox detectado.
+    echo UBICACION: %localappdata%\Mozilla\Firefox\Profiles\*\cache2
+    echo.
     set /p "resp=¿Limpiar cache de Mozilla Firefox? (S/N): "
     if /i "!resp!"=="S" (
+        echo Escaneando cache de Firefox...
+        for /f %%c in ('dir /b /s /a-d "%localappdata%\Mozilla\Firefox\Profiles\*\cache2" 2^>nul ^| find /c /v ""') do set "B6_FIREFOX_ANTES=%%c"
+        echo Archivos en cache encontrados: !B6_FIREFOX_ANTES!
+        echo Eliminando cache de Firefox...
         for /d %%p in ("%localappdata%\Mozilla\Firefox\Profiles\*") do (
             if exist "%%p\cache2" (
                 del /f /s /q "%%p\cache2\*.*" >nul 2>&1
                 for /d %%i in ("%%p\cache2\*") do rd /s /q "%%i" >nul 2>&1
             )
         )
-        echo [OK] Cache de Firefox limpiada.
+        for /f %%c in ('dir /b /s /a-d "%localappdata%\Mozilla\Firefox\Profiles\*\cache2" 2^>nul ^| find /c /v ""') do set "B6_FIREFOX_DESPUES=%%c"
+        set /a "B6_FIREFOX_ELIM=!B6_FIREFOX_ANTES! - !B6_FIREFOX_DESPUES!"
+        if !B6_FIREFOX_ELIM! LSS 0 set "B6_FIREFOX_ELIM=0"
+        echo.
+        echo [OK] Firefox: !B6_FIREFOX_ELIM! archivos eliminados de !B6_FIREFOX_ANTES! encontrados.
     ) else (
         echo [OMITIDO] Cache de Firefox conservada.
+        set "B6_FIREFOX_ELIM=0"
     )
 ) else (
     echo [INFO] Mozilla Firefox no detectado o sin cache.
+    set "B6_FIREFOX_ELIM=0"
 )
+
+echo.
+echo ===================================================
+echo [OK] SECCION 6 COMPLETADA
+echo ===================================================
+set /a "B6_TOTAL_ELIM=!B6_CHROME_ELIM! + !B6_EDGE_ELIM! + !B6_FIREFOX_ELIM!"
+echo Total de archivos de cache eliminados en navegadores: !B6_TOTAL_ELIM!
+echo ===================================================
 echo.
 
 :BLOQUE7
 echo [BLOQUE 7] DESCARGAS DE WINDOWS UPDATE
 echo ---------------------------------------------------
 echo QUE HACE: Borra archivos de actualizaciones ya instaladas.
-echo UBICACION: C:\Windows\SoftwareDistribution\Download
+echo UBICACION: %windir%\SoftwareDistribution\Download
 echo QUE BORRA: Paquetes de actualizaciones viejas que Windows
 echo            ya instalo pero dejo ahi ocupando espacio.
 echo RIESGO: Medio. NO ejecutar si Windows esta descargando
@@ -233,13 +474,43 @@ if /i not "!resp!"=="S" (
     echo.
     echo [OMITIDO] El usuario decidio conservar las descargas de Update.
     echo.
+    set "B7_ARCH_ELIM=0"
+    set "B7_CARP_ELIM=0"
     goto :BLOQUE8
 )
 
-echo Limpiando descargas de Windows Update...
+echo.
+echo ---------------------------------------------------
+echo Iniciando escaneo en: %windir%\SoftwareDistribution\Download
+echo Esto puede tardar unos segundos...
+echo ---------------------------------------------------
+echo.
+
+for /f %%c in ('dir /b /s /a-d "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_ARCH_ANTES=%%c"
+for /f %%c in ('dir /b /s /ad "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_CARP_ANTES=%%c"
+
+echo Archivos encontrados: !B7_ARCH_ANTES!
+echo Subcarpetas encontradas: !B7_CARP_ANTES!
+echo.
+echo Eliminando descargas de Windows Update...
 del /f /s /q "%windir%\SoftwareDistribution\Download\*.*" >nul 2>&1
 for /d %%i in ("%windir%\SoftwareDistribution\Download\*") do rd /s /q "%%i" >nul 2>&1
-echo [OK] Descargas de Windows Update limpiadas.
+
+for /f %%c in ('dir /b /s /a-d "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_ARCH_DESPUES=%%c"
+for /f %%c in ('dir /b /s /ad "%windir%\SoftwareDistribution\Download" 2^>nul ^| find /c /v ""') do set "B7_CARP_DESPUES=%%c"
+
+set /a "B7_ARCH_ELIM=!B7_ARCH_ANTES! - !B7_ARCH_DESPUES!"
+set /a "B7_CARP_ELIM=!B7_CARP_ANTES! - !B7_CARP_DESPUES!"
+if !B7_ARCH_ELIM! LSS 0 set "B7_ARCH_ELIM=0"
+if !B7_CARP_ELIM! LSS 0 set "B7_CARP_ELIM=0"
+
+echo.
+echo ===================================================
+echo [OK] SECCION 7 COMPLETADA
+echo ===================================================
+echo Archivos eliminados: !B7_ARCH_ELIM! de !B7_ARCH_ANTES! encontrados
+echo Carpetas eliminadas: !B7_CARP_ELIM! de !B7_CARP_ANTES! encontradas
+echo ===================================================
 echo.
 
 :BLOQUE8
@@ -248,7 +519,7 @@ echo ===================================================
 echo    RESUMEN FINAL DE LA LIMPIEZA
 echo ===================================================
 echo.
-echo Calculando espacio liberado...
+echo Calculando espacio liberado en disco...
 echo.
 
 if defined LIBRE_INICIAL (
@@ -264,6 +535,30 @@ if defined DIFERENCIA (
     echo No se pudo calcular el espacio liberado.
     echo Puedes verificarlo manualmente en "Este equipo".
 )
+
+echo.
+echo ---------------------------------------------------
+echo    DESGLOSE POR SECCION
+echo ---------------------------------------------------
+echo [Bloque 1] Temporales usuario  : !B1_ARCH_ELIM! archivos, !B1_CARP_ELIM! carpetas
+echo [Bloque 2] Temporales sistema  : !B2_ARCH_ELIM! archivos, !B2_CARP_ELIM! carpetas
+echo [Bloque 3] Papelera reciclaje  : !B3_ARCH_ELIM! archivos
+echo [Bloque 4] Descargas           : !B4_ARCH_ELIM! archivos, !B4_CARP_ELIM! carpetas
+echo [Bloque 5] Cache DNS           : Proceso en memoria (sin archivos)
+echo [Bloque 6] Cache navegadores   : !B6_TOTAL_ELIM! archivos (Chrome: !B6_CHROME_ELIM!, Edge: !B6_EDGE_ELIM!, Firefox: !B6_FIREFOX_ELIM!)
+echo [Bloque 7] Windows Update      : !B7_ARCH_ELIM! archivos, !B7_CARP_ELIM! carpetas
+echo.
+
+:: Calcular gran total
+set /a "TOTAL_ARCH_ELIM=!B1_ARCH_ELIM! + !B2_ARCH_ELIM! + !B3_ARCH_ELIM! + !B4_ARCH_ELIM! + !B6_TOTAL_ELIM! + !B7_ARCH_ELIM!"
+set /a "TOTAL_CARP_ELIM=!B1_CARP_ELIM! + !B2_CARP_ELIM! + !B4_CARP_ELIM! + !B7_CARP_ELIM!"
+
+echo ---------------------------------------------------
+echo  TOTAL
+echo ---------------------------------------------------
+echo Archivos eliminados en total: !TOTAL_ARCH_ELIM!
+echo Carpetas eliminadas en total: !TOTAL_CARP_ELIM!
+echo ---------------------------------------------------
 echo.
 echo ===================================================
 echo    ¡LIMPIEZA FINALIZADA CON EXITO!
@@ -274,5 +569,6 @@ echo Autor: Sergio Leonardo Marquez Mancinas
 echo Recuerda ejecutar este script como Administrador
 echo para mejores resultados.
 echo.
+echo Presiona cualquier tecla para cerrar esta ventana...
 pause >nul
 exit /b
