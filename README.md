@@ -11,8 +11,9 @@
 
 Script de limpieza automatizada para Windows que permite liberar espacio en disco y mantener el sistema optimizado. A diferencia de otras herramientas, **cada paso pide confirmación al usuario** antes de ejecutarse, mostrando información clara sobre qué se va a borrar, dónde está ubicado y el nivel de riesgo.
 
-**Novedades en la v2.0:**
-- **Transparencia total:** El script muestra el progreso en tiempo real (escaneo previo, eliminación y escaneo posterior).
+**Novedades en la v2.1:**
+- **Listado visual paginado ("chorizo"):** Muestra en pantalla los archivos que se van a eliminar, con pausas breves cada 25 archivos para que el usuario vea el progreso en tiempo real (efecto de "la maid barriendo").
+- **Transparencia total:** El script muestra el progreso en tiempo real (escaneo previo, listado, eliminación y escaneo posterior).
 - **Conteo por bloque:** Informa cuántos archivos y carpetas se encontraron y cuántos se eliminaron en cada sección.
 - **Resumen final detallado:** Incluye un desglose por bloque y un gran total acumulado.
 - **Banner ASCII:** Un detalle visual que le da identidad al asistente de limpieza.
@@ -62,16 +63,16 @@ Script de limpieza automatizada para Windows que permite liberar espacio en disc
 
 ---
 
-## Roadmap
+##  Roadmap
 
-### Versión 2.0 (actual - rama `develop`)
-- Transparencia en tiempo real (escaneo, eliminación y conteo)
+### Versión 2.1 (actual - rama `develop`)
+- Listado paginado de archivos por bloque (pausa cada 25 archivos)
 - Conteo de archivos y carpetas por bloque
 - Desglose y gran total en el resumen final
 - Banner ASCII
 - Cierre visible con pausa antes de salir
 
-### Versión 2.1 (futura)
+### Versión 2.2 / 3.0 (futura)
 - Refactorización con subrutinas (`call :funcion`) para reducir el tamaño del código
 - Filtro de antigüedad para Descargas (borrar solo archivos +30 días)
 - Limpieza de perfiles múltiples de Chrome/Edge
