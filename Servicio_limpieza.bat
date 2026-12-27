@@ -1,12 +1,12 @@
 @echo off
-title Servicio de Limpieza y Optimizacion - v2.1
+title Servicio de Limpieza y Optimizacion - v2.1.1
 color 0A
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
 
 :: ===================================================
 ::    AUTOR: Sergio Leonardo Marquez Mancinas
-::    VERSION: 2.1
+::    VERSION: 2.1.1
 ::    DESCRIPCION: Servicio de limpieza y optimizacion
 ::                 para Windows 10/11 con transparencia
 ::                 y conteo por bloque.
@@ -77,7 +77,7 @@ set "TOTAL_ARCH_ELIM=0"
 set "TOTAL_CARP_ELIM=0"
 
 echo ===================================================
-echo    SERVICIO DE LIMPIEZA DEL SISTEMA - v2.1
+echo    SERVICIO DE LIMPIEZA DEL SISTEMA - v2.1.1
 echo    Autor: Sergio Leonardo Marquez Mancinas
 echo ===================================================
 echo.
@@ -688,14 +688,14 @@ echo Calculando espacio liberado en disco...
 echo.
 
 if defined LIBRE_INICIAL (
-    for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "[math]::Round((Get-PSDrive C).Free/1GB - %LIBRE_INICIAL%,2)" 2^>nul`) do set "DIFERENCIA=%%a"
+    for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "$d = [math]::Round([math]::Abs((Get-PSDrive C).Free/1GB - %LIBRE_INICIAL%),2); $d" 2^>nul`) do set "DIFERENCIA=%%a"
 ) else (
     set "DIFERENCIA="
 )
 
 if defined DIFERENCIA (
     echo Espacio libre inicial: %LIBRE_INICIAL% GB
-    echo Espacio liberado aprox: %DIFERENCIA% GB
+    echo Espacio liberado (aprox.): %DIFERENCIA% GB
 ) else (
     echo No se pudo calcular el espacio liberado.
     echo Puedes verificarlo manualmente en "Este equipo".
