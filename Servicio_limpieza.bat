@@ -687,19 +687,15 @@ echo.
 echo Calculando espacio liberado en disco...
 echo.
 
-if defined LIBRE_INICIAL (
-    for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "$d = [math]::Round([math]::Abs((Get-PSDrive C).Free/1GB - %LIBRE_INICIAL%),2); $d" 2^>nul`) do set "DIFERENCIA=%%a"
-) else (
-    set "DIFERENCIA="
-)
+set "LIBRE_INICIAL_SAFE=%LIBRE_INICIAL%"
+if not defined LIBRE_INICIAL_SAFE set "LIBRE_INICIAL_SAFE=0"
 
-if defined DIFERENCIA (
-    echo Espacio libre inicial: %LIBRE_INICIAL% GB
-    echo Espacio liberado (aprox.): %DIFERENCIA% GB
-) else (
-    echo No se pudo calcular el espacio liberado.
-    echo Puedes verificarlo manualmente en "Este equipo".
-)
+for /f "usebackq delims=" %%a in (`powershell -NoProfile -Command "$i = [double]$env:LIBRE_INICIAL_SAFE; $d = [math]::Round([math]::Abs((Get-PSDrive C).Free/1GB - $i),2); $d" 2^>nul`) do set "DIFERENCIA=%%a"
+
+if not defined DIFERENCIA set "DIFERENCIA=0"
+
+echo Espacio libre inicial: %LIBRE_INICIAL_SAFE% GB
+echo Espacio liberado (aprox.): %DIFERENCIA% GB
 
 echo.
 echo ---------------------------------------------------
@@ -714,7 +710,6 @@ echo [Bloque 6] Cache navegadores   : !B6_TOTAL_ELIM! archivos (Chrome: !B6_CHRO
 echo [Bloque 7] Windows Update      : !B7_ARCH_ELIM! archivos, !B7_CARP_ELIM! carpetas
 echo.
 
-:: Calcular gran total
 set /a "TOTAL_ARCH_ELIM=!B1_ARCH_ELIM! + !B2_ARCH_ELIM! + !B3_ARCH_ELIM! + !B4_ARCH_ELIM! + !B6_TOTAL_ELIM! + !B7_ARCH_ELIM!"
 set /a "TOTAL_CARP_ELIM=!B1_CARP_ELIM! + !B2_CARP_ELIM! + !B4_CARP_ELIM! + !B7_CARP_ELIM!"
 
@@ -734,6 +729,8 @@ echo Autor: Sergio Leonardo Marquez Mancinas
 echo Recuerda ejecutar este script como Administrador
 echo para mejores resultados.
 echo.
-echo Presiona cualquier tecla para cerrar esta ventana...
-pause >nul
+echo ===================================================
+echo    Presiona cualquier tecla para cerrar esta ventana...
+echo ===================================================
+pause
 exit /b
