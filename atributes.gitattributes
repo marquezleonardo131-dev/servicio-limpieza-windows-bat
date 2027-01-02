@@ -1,0 +1,7 @@
+# Forzar saltos de línea CRLF para scripts de Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Archivos de texto normales con LF (opcional, por si acaso)
+*.md text eol=lf
+*.txt text eol=lf
